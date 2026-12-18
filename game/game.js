@@ -416,16 +416,29 @@ async function combatPhase(attackerKey) {
       const defCard = byId[defender.id];
       const swift = byId[attacker.id].kw.includes('swift');
       const pierce = byId[attacker.id].kw.includes('pierce');
-      const before = defender.hp;
-      damageCreature(defenderKey, laneIdx, atk, attackerKey);
-      if (pierce && before > 0 && atk > before) damageHero(defenderKey, atk - before, laneIdx);
-      if (byId[attacker.id].kw.includes('bloom')) healHero(attackerKey, 1);
-      // retaliation, unless swift killed it first or it died
-      const stillThere = S.lanes[laneIdx][defenderKey];
-      if (stillThere && !(swift && !stillThere)) {
+      // Swift strikes first: a swift defender hits before a non-swift
+      // attacker (that hit replaces its retaliation, it is not extra).
+      // A swift attacker already strikes first; swift vs swift cancels.
+      let defenderStruck = false;
+      if (defCard.kw.includes('swift') && !swift) {
+        defenderStruck = true;
+        log(`${defCard.name}'s <b>Swift</b> strikes first.`);
         await sleep(220);
         damageCreature(attackerKey, laneIdx, effectiveAtk(defenderKey, laneIdx), defenderKey);
         if (defCard.kw.includes('bloom')) healHero(defenderKey, 1);
+      }
+      if (S.lanes[laneIdx][attackerKey]) { // attacker survived to strike
+        const before = defender.hp;
+        damageCreature(defenderKey, laneIdx, atk, attackerKey);
+        if (pierce && before > 0 && atk > before) damageHero(defenderKey, atk - before, laneIdx);
+        if (byId[attacker.id].kw.includes('bloom')) healHero(attackerKey, 1);
+        // retaliation, unless it died or already struck first
+        const stillThere = S.lanes[laneIdx][defenderKey];
+        if (stillThere && !defenderStruck) {
+          await sleep(220);
+          damageCreature(attackerKey, laneIdx, effectiveAtk(defenderKey, laneIdx), defenderKey);
+          if (defCard.kw.includes('bloom')) healHero(defenderKey, 1);
+        }
       }
     } else {
       damageHero(defenderKey, atk, laneIdx);
