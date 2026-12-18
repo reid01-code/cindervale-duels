@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cindervale Duels — a three-lane card duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <!-- opponent strip -->
+  <header id="foe-bar" class="hero-bar foe">
+    <div class="hero-badge" id="foe-badge">
+      <div class="hero-face foe-face">♞</div>
+      <div class="hero-meta">
+        <div class="hero-name">Morvain, Ash Regent</div>
+        <div class="hero-sub" id="foe-sub">Opponent · hand <span id="foe-hand-count">5</span> · deck <span id="foe-deck-count">19</span></div>
+      </div>
+      <div class="hero-hp"><span class="hp-heart">♥</span><span id="foe-hp">24</span></div>
+    </div>
+    <div id="foe-hand" class="foe-hand" aria-label="Opponent hand, face down"></div>
+    <div class="bar-right">
+      <div class="pill" id="turn-pill">Turn 1</div>
+      <div class="pill score-pill">Score <b id="score">0</b></div>
+      <button class="icon-btn" id="mute-btn" title="Sound on/off (M)">♪</button>
+      <button class="icon-btn" id="help-btn" title="How to play (H)">?</button>
+    </div>
+  </header>
+
+  <!-- battlefield -->
+  <section id="table" aria-label="Battlefield, three lanes">
+    <div id="lane-labels">
+      <span>◈ Ember Lane</span><span>◈ Hollow Lane</span><span>◈ Tide Lane</span>
+    </div>
+    <div id="lanes"></div>
+    <div id="banner" class="hidden"></div>
+  </section>
+
+  <!-- player strip -->
+  <footer id="player-zone">
+    <div id="player-bar" class="hero-bar you">
+      <div class="hero-badge">
+        <div class="hero-face you-face">✦</div>
+        <div class="hero-meta">
+          <div class="hero-name">You, Lantern Keeper</div>
+          <div class="hero-sub">Deck <span id="you-deck-count">19</span> · discard <span id="you-discard-count">0</span></div>
+        </div>
+        <div class="hero-hp"><span class="hp-heart">♥</span><span id="you-hp">24</span></div>
+      </div>
+      <div id="energy" aria-label="Energy"></div>
+      <div id="hint">Pick a card, then a lane. Keys 1–6 select, ←/→ aim, Enter plays, Space ends turn.</div>
+      <button id="end-turn">End Turn ⚔</button>
+    </div>
+    <div id="hand" aria-label="Your hand"></div>
+  </footer>
+
+  <aside id="log" aria-label="Duel log"></aside>
+</main>
+
+<!-- title screen -->
+<div id="title-screen" class="overlay">
+  <div class="title-card">
+    <div class="title-kicker">A THREE-LANE CARD DUEL</div>
+    <h1>Cindervale<br><span>Duels</span></h1>
+    <p class="title-tag">Hold the lanterns. Break the Ash Regent.<br>
+    Summon ember, tide, thorn and stone across three lanes —<br>
+    what stands unopposed strikes the hero behind it.</p>
+    <div class="title-cards" id="title-cards"></div>
+    <div class="diff-row" role="group" aria-label="Difficulty">
+      <button class="diff" data-diff="easy">Kindling<small>gentle foe · 20 ♥</small></button>
+      <button class="diff selected" data-diff="normal">Bonfire<small>fair duel · 24 ♥</small></button>
+      <button class="diff" data-diff="hard">Wildfire<small>ruthless · 28 ♥</small></button>
+    </div>
+    <button id="start-btn">Light the Lanterns ▶</button>
+    <div class="title-keys">Mouse: click card → click lane &nbsp;·&nbsp; Keys: 1–6 select · ←/→ aim · Enter play · Space end turn · H help</div>
+  </div>
+</div>
+
+<!-- help -->
+<div id="help-screen" class="overlay hidden">
+  <div class="panel">
+    <h2>How to duel</h2>
+    <ul>
+      <li><b>Goal:</b> bring Morvain from 24 ♥ to 0 before your own lantern goes out.</li>
+      <li><b>Energy:</b> you gain one more each turn (up to 6). A card's cost is its top-left gem.</li>
+      <li><b>Lanes:</b> play a creature into an empty lane on your side. At End Turn every creature attacks the foe across its lane — or the hero if that lane is empty.</li>
+      <li><b>Keywords:</b> <i>Swift</i> strikes first · <i>Pierce</i> spills excess damage to the hero · <i>Ward</i> ignores the first hit · <i>Lifebloom</i> heals your hero when it wounds · <i>Guard</i> soaks +2 damage for its hero.</li>
+      <li><b>Kinship:</b> a creature beside a same-suit ally gains +1 ⚔. Suits: ▲ Ember, ● Tide, ❧ Thorn, ◆ Stone.</li>
+      <li><b>Spells</b> are played on a lane: they strike or mend whoever stands there.</li>
+      <li><b>Keys:</b> 1–6 pick a card, ←/→ choose a lane, Enter plays it, Space ends the turn, Esc puts a card back, M mutes.</li>
+    </ul>
+    <button class="big-btn" id="help-close">Back to the duel</button>
+  </div>
+</div>
+
+<!-- win / loss -->
+<div id="end-screen" class="overlay hidden">
+  <div class="panel end-panel">
+    <div id="end-glyph">✦</div>
+    <h2 id="end-title">Victory</h2>
+    <p id="end-text"></p>
+    <div id="end-stats"></div>
+    <button class="big-btn" id="again-btn">Duel Again ↻</button>
+    <button class="ghost-btn" id="menu-btn">Title Screen</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
